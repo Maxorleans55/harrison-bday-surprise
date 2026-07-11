@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>A Gift For Harrison 🎁</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/canvas-confetti/1.9.2/confetti.browser.min.js"></script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Quicksand:wght@400;500;600;700&display=swap');
+
+  :root{
+    --midnight: #1B1235;
+    --midnight-2: #241947;
+    --gold: #F4C430;
+    --gold-deep: #D9A404;
+    --hotpink: #FF4F81;
+    --cream: #FFF6E8;
+    --teal: #2FE6B5;
+    --ink: #241947;
+  }
+
+  *{ box-sizing: border-box; }
+
+  html, body{
+    margin:0;
+    padding:0;
+    height:100%;
+    background: radial-gradient(ellipse at 50% 20%, var(--midnight-2) 0%, var(--midnight) 65%, #0F0A24 100%);
+    overflow:hidden;
+    font-family:'Quicksand', sans-serif;
+  }
+
+  .stage{
+    position:relative;
+    width:100%;
+    height:100vh;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    gap:28px;
+  }
+
+  .sky{
+    position:absolute;
+    inset:0;
+    pointer-events:none;
+  }
+  .star{
+    position:absolute;
+    background:#fff;
+    border-radius:50%;
+    opacity:0.6;
+    animation: twinkle 3.5s ease-in-out infinite;
+  }
+  @keyframes twinkle{
+    0%,100%{ opacity:0.2; }
+    50%{ opacity:0.9; }
+  }
+
+  .prompt{
+    font-family:'Baloo 2', cursive;
+    color: var(--cream);
+    font-weight:700;
+    font-size: clamp(1.1rem, 3vw, 1.6rem);
+    letter-spacing:0.02em;
+    text-align:center;
+    text-shadow: 0 2px 18px rgba(244,196,48,0.35);
+    transition: opacity 0.5s ease;
+    margin:0;
+    z-index:3;
+  }
+  .prompt .arrow{
+    display:inline-block;
+    animation: bob 1.6s ease-in-out infinite;
+  }
+  @keyframes bob{
+    0%,100%{ transform: translateY(0); }
+    50%{ transform: translateY(6px); }
+  }
+  .prompt.hidden{ opacity:0; }
+
+  /* ---------- GIFT BOX ---------- */
+  .gift-wrap{
+    position:relative;
+    width: 240px;
+    height: 220px;
+    z-index:2;
+    animation: idle-float 3.2s ease-in-out infinite;
+  }
+  @keyframes idle-float{
+    0%,100%{ transform: translateY(0) rotate(0deg); }
+    50%{ transform: translateY(-8px) rotate(-1.2deg); }
+  }
+  .gift-wrap.opened{ animation: none; }
+
+  .gift{
+    position:relative;
+    width:100%;
+    height:100%;
+    cursor:pointer;
+  }
+  .gift:focus-visible .box-body,
+  .gift:focus-visible .lid{
+    outline: 3px solid var(--teal);
+    outline-offset: 4px;
+  }
+
+  .box-body{
+    position:absolute;
+    bottom:0;
+    left:0;
+    width:100%;
+    height:65%;
+    background: linear-gradient(155deg, var(--hotpink) 0%, #E23E6E 100%);
+    border-radius: 10px;
+    box-shadow: 0 18px 40px -12px rgba(0,0,0,0.55), inset 0 -6px 0 rgba(0,0,0,0.12);
+    transition: transform 0.6s cubic-bezier(.36,.07,.19,.97), opacity 0.6s ease;
+    overflow:hidden;
+  }
+
+  .lid{
+    position:absolute;
+    top:0;
+    left:-6px;
+    width:calc(100% + 12px);
+    height:34%;
+    background: linear-gradient(155deg, #FF6C9B 0%, var(--hotpink) 100%);
+    border-radius: 10px 10px 4px 4px;
+    box-shadow: 0 10px 22px -8px rgba(0,0,0,0.5);
+    transform-origin: 50% 100%;
+    transition: transform 0.75s cubic-bezier(.36,.07,.19,.97), opacity 0.6s ease 0.05s;
+    z-index:4;
+  }
+
+  .ribbon-v{
+    position:absolute;
+    top:0;
+    left:50%;
+    width:16%;
+    height:100%;
+    transform: translateX(-50%);
+    background: linear-gradient(90deg, var(--gold-deep), var(--gold) 45%, var(--gold-deep));
+  }
+  .ribbon-h{
+    position:absolute;
+    left:0;
+    top:38%;
+    width:100%;
+    height:16%;
+    background: linear-gradient(0deg, var(--gold-deep), var(--gold) 45%, var(--gold-deep));
+  }
+
+  .bow{
+    position:absolute;
+    top:-30px;
+    left:50%;
+    transform: translateX(-50%);
+    width: 96px;
+    height: 60px;
+    z-index:5;
+    transition: transform 0.7s cubic-bezier(.36,.07,.19,.97), opacity 0.6s ease;
+  }
+  .bow-loop{
+    position:absolute;
+    top:6px;
+    width:46px;
+    height:46px;
+    background: var(--gold);
+    border: 3px solid var(--gold-deep);
+    border-radius: 50% 50% 50% 4px;
+  }
+  .bow-loop.left{ left:2px; transform: rotate(-35deg); }
+  .bow-loop.right{ right:2px; transform: rotate(35deg) scaleX(-1); }
+  .bow-knot{
+    position:absolute;
+    top:16px;
+    left:50%;
+    transform: translateX(-50%);
+    width:24px;
+    height:24px;
+    background: var(--gold);
+    border:3px solid var(--gold-deep);
+    border-radius: 6px;
+  }
+
+  /* opened state */
+  .gift-wrap.opened .lid{
+    transform: translateY(-160px) rotate(-38deg);
+    opacity:0;
+  }
+  .gift-wrap.opened .bow{
+    transform: translateX(-50%) translateY(-190px) rotate(20deg);
+    opacity:0;
+  }
+  .gift-wrap.opened .box-body{
+    transform: scale(0.94) translateY(6px);
+  }
+  .glow{
+    position:absolute;
+    left:50%;
+    top:30%;
+    width:10px;
+    height:10px;
+    transform: translate(-50%,-50%);
+    border-radius:50%;
+    background: radial-gradient(circle, rgba(255,246,232,0.95) 0%, rgba(255,246,232,0) 70%);
+    opacity:0;
+    transition: opacity 0.5s ease, width 0.6s ease, height 0.6s ease;
+    z-index:3;
+    pointer-events:none;
+  }
+  .gift-wrap.opened .glow{
+    opacity:1;
+    width:340px;
+    height:340px;
+  }
+
+  /* ---------- REVEAL CARD ---------- */
+  .reveal-card{
+    position:relative;
+    z-index:5;
+    max-width: 340px;
+    padding: 28px 30px 30px;
+    background: var(--cream);
+    border-radius: 18px;
+    text-align:center;
+    box-shadow: 0 24px 60px -16px rgba(0,0,0,0.55);
+    opacity:0;
+    transform: translateY(18px) scale(0.96);
+    pointer-events:none;
+    transition: opacity 0.55s ease, transform 0.55s cubic-bezier(.2,.9,.3,1.2);
+  }
+  .reveal-card.visible{
+    opacity:1;
+    transform: translateY(0) scale(1);
+    pointer-events:auto;
+  }
+  .eyebrow{
+    margin:0 0 2px;
+    font-family:'Baloo 2', cursive;
+    font-weight:700;
+    letter-spacing:0.14em;
+    text-transform:uppercase;
+    font-size:0.75rem;
+    color: var(--hotpink);
+  }
+  .reveal-card h2{
+    margin:0 0 10px;
+    font-family:'Baloo 2', cursive;
+    font-weight:800;
+    font-size:2rem;
+    color: var(--ink);
+  }
+  .reveal-card p.msg{
+    margin:0 0 20px;
+    color:#5a5270;
+    font-weight:500;
+    font-size:0.98rem;
+    line-height:1.5;
+  }
+  .cta{
+    display:inline-block;
+    font-family:'Baloo 2', cursive;
+    font-weight:700;
+    font-size:1.05rem;
+    color: var(--ink);
+    text-decoration:none;
+    background: linear-gradient(135deg, var(--gold), #ffd95e);
+    padding: 13px 28px;
+    border-radius: 999px;
+    box-shadow: 0 10px 24px -8px rgba(244,196,48,0.6);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .cta:hover{
+    transform: translateY(-2px);
+    box-shadow: 0 14px 30px -8px rgba(244,196,48,0.75);
+  }
+  .cta:active{ transform: translateY(0); }
+
+  @media (prefers-reduced-motion: reduce){
+    .gift-wrap{ animation:none; }
+    .star{ animation:none; opacity:0.5; }
+    .lid, .bow, .box-body, .glow, .reveal-card{ transition-duration: 0.2s; }
+  }
+
+  @media (max-width: 380px){
+    .gift-wrap{ width:200px; height:190px; }
+    .reveal-card{ max-width: 88vw; padding:24px 20px 26px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="stage">
+  <div class="sky" id="sky"></div>
+
+  <p class="prompt" id="prompt">Harrison, tap your gift to open it <span class="arrow">↓</span></p>
+
+  <div class="gift-wrap" id="giftWrap">
+    <div class="glow"></div>
+    <div class="gift" id="gift" role="button" tabindex="0" aria-label="Open your birthday gift">
+      <div class="box-body">
+        <div class="ribbon-v"></div>
+        <div class="ribbon-h"></div>
+      </div>
+      <div class="lid">
+        <div class="ribbon-v"></div>
+        <div class="bow">
+          <div class="bow-loop left"></div>
+          <div class="bow-loop right"></div>
+          <div class="bow-knot"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="reveal-card" id="revealCard">
+    <p class="eyebrow">Happy Birthday</p>
+    <h2>Harrison! 🎉</h2>
+    <p class="msg">A little something made just for you is waiting on the other side.</p>
+    <a class="cta" id="ctaLink" href="https://harrison-birthday.vercel.app/">Open your gift →</a>
+  </div>
+</div>
+
+<script>
+  // starfield
+  const sky = document.getElementById('sky');
+  const starCount = 45;
+  for(let i=0;i<starCount;i++){
+    const s = document.createElement('div');
+    s.className = 'star';
+    const size = Math.random()*2 + 1;
+    s.style.width = size+'px';
+    s.style.height = size+'px';
+    s.style.top = Math.random()*100+'%';
+    s.style.left = Math.random()*100+'%';
+    s.style.animationDelay = (Math.random()*3.5)+'s';
+    sky.appendChild(s);
+  }
+
+  const giftWrap = document.getElementById('giftWrap');
+  const gift = document.getElementById('gift');
+  const prompt = document.getElementById('prompt');
+  const revealCard = document.getElementById('revealCard');
+  let opened = false;
+
+  function openGift(){
+    if(opened) return;
+    opened = true;
+
+    giftWrap.classList.add('opened');
+    prompt.classList.add('hidden');
+
+    const rect = gift.getBoundingClientRect();
+    const originX = (rect.left + rect.width/2) / window.innerWidth;
+    const originY = (rect.top + rect.height*0.3) / window.innerHeight;
+
+    function burst(){
+      if(typeof confetti !== 'function') return;
+      confetti({
+        particleCount: 90,
+        spread: 75,
+        startVelocity: 42,
+        origin: { x: originX, y: originY },
+        colors: ['#F4C430', '#FF4F81', '#2FE6B5', '#FFF6E8']
+      });
+      confetti({
+        particleCount: 50,
+        spread: 100,
+        startVelocity: 30,
+        origin: { x: originX, y: originY },
+        colors: ['#F4C430', '#FF4F81', '#2FE6B5']
+      });
+    }
+
+    burst();
+    setTimeout(burst, 220);
+
+    setTimeout(() => {
+      revealCard.classList.add('visible');
+    }, 550);
+  }
+
+  gift.addEventListener('click', openGift);
+  gift.addEventListener('keydown', (e) => {
+    if(e.key === 'Enter' || e.key === ' '){
+      e.preventDefault();
+      openGift();
+    }
+  });
+</script>
+
+</body>
+</html>
